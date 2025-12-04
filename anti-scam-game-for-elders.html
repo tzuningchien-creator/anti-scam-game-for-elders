@@ -1,0 +1,1007 @@
+<!DOCTYPE html>
+<!-- saved from url=(0045)https://anti-scam-game-for-elder.netlify.app/ -->
+<html lang="zh-TW"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>長輩的數位平安符 - 防詐特攻隊</title>
+    <style>
+        :root {
+            --primary-color: #06C755;
+            --bg-color: #8e9dc0;
+            --text-color: #333;
+            --white: #ffffff;
+            --danger: #e74c3c;
+            --safe: #3498db;
+            --warning: #f39c12;
+            --hint-bg: #fff3cd;
+            --line-color: #00B900;
+            --speak-color: #8e44ad;
+            --btn-secondary: #5dade2;
+            --btn-tertiary: #f5b041;
+            --phone-bg: #2c3e50;
+        }
+
+        body {
+            font-family: "Microsoft JhengHei", "Heiti TC", sans-serif;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background-color: #333;
+            user-select: none;
+        }
+
+        .phone-container {
+            width: 100%;
+            max-width: 420px;
+            height: 90vh;
+            max-height: 850px;
+            background-color: var(--bg-color);
+            border-radius: 20px;
+            box-shadow: 0 0 30px rgba(0,0,0,0.5);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .header {
+            background-color: #2c3e50;
+            color: white;
+            padding: 15px;
+            text-align: center;
+            font-size: 1.3rem;
+            font-weight: bold;
+            z-index: 10;
+        }
+
+        .progress-bar { height: 8px; background-color: rgba(255,255,255,0.3); width: 100%; }
+        .progress-fill { height: 100%; background-color: var(--primary-color); width: 0%; transition: width 0.5s; }
+
+        .game-area {
+            flex: 1; padding: 20px; display: flex; flex-direction: column;
+            justify-content: center; overflow-y: auto;
+        }
+
+        .chat-bubble, .find-bubble {
+            background-color: var(--white); padding: 20px; border-radius: 15px;
+            margin-bottom: 10px; position: relative; font-size: 1.3rem;
+            line-height: 1.6; color: var(--text-color); box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .chat-bubble::after {
+            content: ''; position: absolute; left: -10px; top: 20px;
+            border: 10px solid transparent; border-right-color: var(--white);
+        }
+
+        .word-span {
+            padding: 4px 6px; margin: 0 2px; border-radius: 6px; cursor: pointer;
+            border: 2px solid transparent; background-color: #f8f9fa; display: inline-block;
+        }
+        .word-span:hover { background-color: #e2e6ea; }
+        .word-selected {
+            background-color: #ffecec; border: 2px solid var(--danger);
+            color: var(--danger); font-weight: bold;
+        }
+
+        @keyframes pulse-hint {
+            0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255, 193, 7, 0.7); }
+            70% { transform: scale(1.1); box-shadow: 0 0 0 10px rgba(255, 193, 7, 0); }
+            100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255, 193, 7, 0); }
+        }
+        .hint-active { animation: pulse-hint 1.5s infinite; background-color: var(--hint-bg); border: 2px dashed var(--warning); }
+
+        .action-btn {
+            background-color: var(--white); color: var(--text-color); border: none;
+            padding: 15px; margin-bottom: 12px; border-radius: 15px; font-size: 1.2rem;
+            font-weight: bold; cursor: pointer; box-shadow: 0 4px 0 #bdc3c7;
+            text-align: left; display: flex; align-items: center; width: 100%;
+        }
+        .action-btn:active { transform: translateY(4px); box-shadow: none; }
+        .action-icon { font-size: 1.5rem; margin-right: 10px; }
+
+        .sender-info { display: flex; align-items: center; margin-bottom: 10px; }
+        .sender-avatar {
+            width: 55px; height: 55px; background-color: #fff; border-radius: 50%;
+            display: flex; justify-content: center; align-items: center; font-size: 1.8rem;
+            margin-right: 10px; border: 2px solid white; box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+        .sender-name { color: white; font-weight: bold; font-size: 1.1rem; text-shadow: 1px 1px 2px rgba(0,0,0,0.5); }
+
+        .btn-group { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: auto; padding-top: 20px; }
+        .btn {
+            padding: 15px; border: none; border-radius: 10px; font-size: 1.3rem;
+            font-weight: bold; cursor: pointer; color: white; display: flex;
+            flex-direction: column; align-items: center; transition: all 0.1s;
+        }
+        .btn:active { transform: translateY(4px); box-shadow: none !important;}
+        .btn-safe { background-color: var(--safe); box-shadow: 0 4px 0 #2980b9; }
+        .btn-danger { background-color: var(--danger); box-shadow: 0 4px 0 #c0392b; }
+        .btn-check { background-color: var(--primary-color); box-shadow: 0 4px 0 #04963f; }
+        .btn-hint { background-color: var(--warning); color: #333; box-shadow: 0 4px 0 #d35400; }
+        
+        .btn-line { background-color: var(--line-color); box-shadow: 0 4px 0 #008C00; color: white; width: 100%; margin-bottom: 15px; flex-direction: row; justify-content: center; font-size: 1.2rem;}
+        .btn-menu-blue { background-color: var(--btn-secondary); box-shadow: 0 4px 0 #2e86c1; color: white; width: 100%; margin-bottom: 10px; flex-direction: row; justify-content: center; font-size: 1.1rem; }
+        .btn-menu-orange { background-color: var(--btn-tertiary); box-shadow: 0 4px 0 #d68910; color: white; width: 100%; margin-bottom: 10px; flex-direction: row; justify-content: center; font-size: 1.1rem; }
+
+        .btn-speak {
+            background-color: var(--white); color: var(--speak-color); border: 2px solid var(--speak-color);
+            padding: 8px 15px; border-radius: 20px; font-size: 1rem; font-weight: bold;
+            cursor: pointer; display: inline-flex; align-items: center; margin-bottom: 20px;
+            align-self: flex-start; margin-left: 10px;
+            box-shadow: 0 2px 0 #eee;
+        }
+        .btn-speak:active { transform: translateY(2px); }
+        .speaking { background-color: var(--speak-color); color: white; animation: pulse-speak 1s infinite; }
+        @keyframes pulse-speak { 0% { opacity: 1; } 50% { opacity: 0.7; } 100% { opacity: 1; } }
+
+        .modal {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background-color: rgba(0,0,0,0.9); display: none; justify-content: center;
+            align-items: center; z-index: 100; padding: 20px; box-sizing: border-box;
+        }
+        .modal-content-small {
+            background-color: white; padding: 30px; border-radius: 20px;
+            text-align: center; width: 100%; max-width: 320px;
+            animation: popUp 0.3s ease-out; border-top: 10px solid var(--primary-color);
+        }
+        .modal-content-large {
+            background-color: white; padding: 20px; border-radius: 20px;
+            width: 100%; height: 90%; max-height: 800px;
+            display: flex; flex-direction: column;
+            animation: popUp 0.3s ease-out;
+            position: relative;
+        }
+
+        .modal-close-btn {
+            position: absolute; top: 10px; right: 15px;
+            background: #eee; border: none; border-radius: 50%;
+            width: 35px; height: 35px; font-size: 1.2rem; cursor: pointer; color: #555;
+            display: flex; justify-content: center; align-items: center;
+        }
+
+        @keyframes popUp { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+        .modal-icon { font-size: 4rem; margin-bottom: 15px; }
+        .modal-title { font-size: 1.8rem; font-weight: bold; margin-bottom: 10px; color: #333; }
+        .modal-text { font-size: 1.2rem; margin-bottom: 20px; line-height: 1.5; text-align: left; color: #555; }
+
+        .next-btn {
+            background-color: var(--primary-color); color: white; padding: 15px 30px;
+            border: none; border-radius: 50px; font-size: 1.2rem; cursor: pointer;
+            width: 100%; box-shadow: 0 4px 0 #04963f;
+        }
+        .next-btn:active { transform: translateY(4px); box-shadow: none; }
+        .next-btn:disabled { background-color: #ccc; box-shadow: none; cursor: not-allowed; }
+        .start-btn-pulse { animation: pulse-btn 2s infinite; }
+        @keyframes pulse-btn { 0% { transform: scale(1); } 50% { transform: scale(1.05); } 100% { transform: scale(1); } }
+
+        .screen {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background-color: var(--white); display: flex; flex-direction: column;
+            justify-content: center; align-items: center; z-index: 50; padding: 30px;
+            box-sizing: border-box; text-align: center;
+        }
+        #start-screen { background: linear-gradient(135deg, #e0f7fa 0%, #ffffff 100%); }
+        .hide { display: none !important; }
+
+        .level-tag { 
+            background: var(--warning); color: white; padding: 8px 20px; 
+            border-radius: 20px; margin-bottom: 15px; font-weight: bold;
+            font-size: 1.1rem; align-self: center; box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+        .level-title { font-size: 1.5rem; font-weight: bold; margin-bottom: 20px; color: #333; }
+        .instruction {
+            background-color: #fff3cd; color: #856404; padding: 10px;
+            border-radius: 10px; margin-bottom: 10px; font-size: 1rem; border: 1px solid #ffeeba;
+        }
+
+        .result-score { font-size: 6rem; font-weight: bold; color: var(--danger); margin: 5px 0 10px 0; }
+        .result-rank { font-size: 1.8rem; color: var(--primary-color); margin-bottom: 30px; font-weight: bold; }
+
+        .scroll-box {
+            width: 100%; background-color: #f8f9fa; border-radius: 15px; padding: 15px;
+            flex: 1; overflow-y: auto; box-sizing: border-box; border: 1px solid #e9ecef; margin-bottom: 15px;
+        }
+        .box-header {
+            font-size: 1.3rem; font-weight: bold; color: #333; margin-bottom: 15px;
+            text-align: center; border-bottom: 2px solid #ddd; padding-bottom: 10px;
+        }
+        
+        .rank-table { width: 100%; border-collapse: collapse; font-size: 1rem; }
+        .rank-table td { padding: 10px 5px; border-bottom: 1px solid #eee; }
+        .rank-num { width: 30px; font-weight: bold; color: #666; }
+        .rank-name { color: #333; }
+        .rank-score { text-align: right; font-weight: bold; color: var(--danger); }
+        .rank-row-0 .rank-num { color: #f1c40f; text-shadow: 1px 1px 0 #b7950b; font-size: 1.4rem; }
+        .rank-row-0 { background-color: #fffbe6; }
+
+        .review-list { list-style: none; padding: 0; margin: 0; }
+        .review-item {
+            display: flex; flex-direction: column;
+            padding: 12px; border-bottom: 1px solid #ddd; margin-bottom: 8px; border-radius: 8px;
+        }
+        .review-item.correct { background-color: #e8f8f5; border-left: 6px solid #06C755; }
+        .review-item.wrong { background-color: #fdedec; border-left: 6px solid #e74c3c; }
+        .review-header { display: flex; justify-content: space-between; align-items: center; width: 100%; }
+        .review-q { font-size: 1rem; text-align: left; flex: 1; padding-right: 10px; color: #333; font-weight: bold; }
+        .review-mark { font-size: 1.4rem; }
+        .review-explanation {
+            margin-top: 10px; padding: 10px; background-color: rgba(255,255,255,0.7);
+            border-radius: 8px; font-size: 0.95rem; line-height: 1.5; color: #c0392b;
+            text-align: left; border: 1px dashed #e74c3c;
+        }
+        .level-badge {
+            font-size: 0.8rem; padding: 2px 6px; border-radius: 4px; 
+            color: white; margin-right: 5px; background-color: #999;
+            vertical-align: middle;
+        }
+
+        .upload-section { margin-bottom: 20px; padding: 15px; background: #ecf0f1; border-radius: 10px; }
+        .upload-area { width: 100%; display: flex; gap: 10px; margin-top: 10px; }
+        .name-input {
+            flex: 1; padding: 12px; border-radius: 10px; border: 2px solid #bdc3c7;
+            font-size: 1rem; outline: none;
+        }
+        .name-input:focus { border-color: var(--primary-color); }
+        .upload-btn {
+            background-color: var(--safe); color: white; border: none; padding: 0 20px;
+            border-radius: 10px; cursor: pointer; font-weight: bold; white-space: nowrap;
+        }
+        .upload-btn:disabled { background-color: #ccc; }
+
+        .chart-container {
+            display: flex; align-items: center; justify-content: center;
+            margin-bottom: 20px; background: #fff; padding: 15px;
+            border-radius: 15px; box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+        .pie-chart {
+            width: 100px; height: 100px; border-radius: 50%;
+            background: conic-gradient(var(--primary-color) 0% 0%, var(--danger) 0% 100%);
+            position: relative; margin-right: 20px;
+            display: flex; justify-content: center; align-items: center;
+        }
+        .pie-chart::after {
+            content: ''; position: absolute; width: 70px; height: 70px;
+            background: #fff; border-radius: 50%;
+        }
+        .chart-legend { display: flex; flex-direction: column; justify-content: center; text-align: left; }
+        .legend-item { font-size: 1rem; margin: 3px 0; color: #555; display: flex; align-items: center; }
+        .dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; margin-right: 8px; }
+        .dot-green { background-color: var(--primary-color); }
+        .dot-red { background-color: var(--danger); }
+        .chart-score-text { position: absolute; z-index: 2; font-weight: bold; color: #333; font-size: 1.2rem; }
+
+        .hero-container {
+            position: relative; width: 100%; height: 220px;
+            display: flex; justify-content: center; align-items: center; margin-bottom: 20px;
+        }
+        .main-shield { font-size: 7rem; z-index: 2; filter: drop-shadow(0 5px 10px rgba(6, 199, 85, 0.3)); animation: floatShield 3s ease-in-out infinite; }
+        .orbit-item { position: absolute; font-size: 2.5rem; z-index: 1; opacity: 0.9; }
+        .orbit-money { top: 15%; left: 15%; animation: floatGentle 4s ease-in-out infinite; }
+        .orbit-love { top: 15%; right: 15%; animation: floatGentle 4s ease-in-out infinite reverse; }
+        .orbit-phone { bottom: 10%; animation: floatGentle 3s ease-in-out infinite 1s; }
+        @keyframes floatShield { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-10px) scale(1.05); } }
+        @keyframes floatGentle { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-15px); } }
+
+        .start-subtitle {
+            font-size: 1.2rem; color: #555; margin-bottom: 25px; font-weight: bold;
+            background-color: #fff3cd; padding: 5px 15px; border-radius: 20px; color: #856404;
+        }
+        .start-features {
+            text-align: left; font-size: 1.1rem; color: #666; line-height: 1.8;
+            margin-bottom: 30px; background: rgba(255,255,255,0.6);
+            padding: 15px; border-radius: 15px; width: 100%;
+        }
+        .start-features li { margin-bottom: 8px; list-style: none;}
+
+        /* 電話關卡樣式 */
+        #game-screen-phone {
+            background-color: var(--phone-bg); /* 深色通話背景 */
+            color: white; justify-content: space-between; padding-top: 40px; padding-bottom: 30px;
+        }
+        .caller-profile {
+            display: flex; flex-direction: column; align-items: center; margin-top: 30px;
+        }
+        /* 新增：震動動畫 (視覺震動) */
+        @keyframes phone-vibrate-visual {
+            0% { transform: translate(0); }
+            20% { transform: translate(-5px, 5px) rotate(-5deg); }
+            40% { transform: translate(-5px, -5px) rotate(-5deg); }
+            60% { transform: translate(5px, 5px) rotate(5deg); }
+            80% { transform: translate(5px, -5px) rotate(5deg); }
+            100% { transform: translate(0); }
+        }
+        .phone-ringing-effect {
+            animation: phone-vibrate-visual 0.4s infinite;
+            border-color: #f1c40f !important;
+            box-shadow: 0 0 20px rgba(241, 196, 15, 0.8) !important;
+        }
+
+        .caller-pic {
+            width: 100px; height: 100px; background: #95a5a6; border-radius: 50%;
+            display: flex; justify-content: center; align-items: center; font-size: 3rem;
+            margin-bottom: 15px; border: 3px solid rgba(255,255,255,0.2);
+            transition: all 0.2s;
+        }
+        .caller-number { font-size: 1.8rem; font-weight: bold; margin-bottom: 5px; }
+        .caller-status { font-size: 1rem; color: #bdc3c7; margin-bottom: 20px; }
+        .sound-wave { font-size: 1.5rem; animation: pulse-wave 1s infinite; color: #3498db; margin-bottom: 20px; }
+        @keyframes pulse-wave { 0% { opacity: 0.3; transform: scale(0.8); } 50% { opacity: 1; transform: scale(1.1); } 100% { opacity: 0.3; transform: scale(0.8); } }
+        
+        .phone-actions {
+            width: 100%; display: flex; flex-direction: column; align-items: center; gap: 15px;
+            /* 預設隱藏，由 JS 控制 */
+            opacity: 0; pointer-events: none; transition: opacity 0.5s;
+        }
+        .btn-hangup {
+            width: 70px; height: 70px; border-radius: 50%; background-color: #e74c3c;
+            border: none; display: flex; justify-content: center; align-items: center;
+            font-size: 2rem; color: white; cursor: pointer; box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+            transition: transform 0.1s;
+        }
+        .btn-hangup:active { transform: scale(0.9); }
+        .btn-obey {
+            background: transparent; border: 1px solid rgba(255,255,255,0.3);
+            color: rgba(255,255,255,0.8); padding: 10px 20px; border-radius: 20px;
+            cursor: pointer; font-size: 1rem;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="phone-container">
+        <div class="header">長輩的數位平安符</div>
+        <div class="progress-bar"><div class="progress-fill" id="progress"></div></div>
+
+        <div id="start-screen" class="screen">
+            <div class="hero-container">
+                <div class="main-shield">🛡️</div>
+                <div class="orbit-item orbit-money">💰</div>
+                <div class="orbit-item orbit-love">❤️</div>
+                <div class="orbit-item orbit-phone">📱</div>
+            </div>
+            <div style="font-size: 2.2rem; color: #2c3e50; font-weight: bold; margin-bottom: 5px; text-shadow: 1px 1px 2px rgba(0,0,0,0.1);">防詐特攻隊</div>
+            <div class="start-subtitle">長輩一起來挑戰！💪</div>
+            <ul class="start-features">
+                <li>✅ <b>判斷真假</b>：一眼識破詐騙簡訊</li>
+                <li>✅ <b>找出關鍵字</b>：揪出魔鬼細節</li>
+                <li>✅ <b>電話模擬</b>：接到怪電話怎麼辦</li>
+                <li>✅ <b>狀況演練</b>：遇到事情不慌張</li>
+            </ul>
+            <button class="next-btn start-btn-pulse" onclick="startGame()">立即出發！🚀</button>
+        </div>
+
+        <div id="transition-screen" class="screen hide">
+            <div style="font-size: 4rem; margin-bottom: 20px;" id="trans-icon">🚀</div>
+            <div class="level-title" id="trans-title">準備進入下一關</div>
+            <div style="font-size: 1.2rem; color: #666; margin-bottom: 30px; text-align: left; background: #f8f9fa; padding: 20px; border-radius: 15px;" id="trans-text">
+                說明文字
+            </div>
+            <button class="next-btn" onclick="goToNextGameScreen()">我準備好了</button>
+        </div>
+
+        <div id="game-screen-1" class="game-area hide">
+            <div class="level-tag">第一關：這是真的嗎？</div>
+            <div class="sender-info">
+                <div class="sender-avatar" id="l1-avatar">👤</div>
+                <div class="sender-name" id="l1-sender">陌生人</div>
+            </div>
+            <div class="chat-bubble" id="l1-text">題目載入中...</div>
+            <button class="btn-speak" id="btn-speak-l1" onclick="toggleSpeechL1()">🔊 唸給我聽</button>
+            <div class="btn-group">
+                <button class="btn btn-safe" onclick="checkAnswerL1(false)"><span>⭕</span>是真的</button>
+                <button class="btn btn-danger" onclick="checkAnswerL1(true)"><span>❌</span>是詐騙</button>
+            </div>
+        </div>
+
+        <div id="game-screen-2" class="game-area hide">
+            <div class="level-tag">第二關：找出關鍵字</div>
+            <div class="instruction">👇 請點擊紅色的「詐騙關鍵字」</div>
+            <div class="sender-info">
+                <div class="sender-avatar" id="l2-avatar">👤</div>
+                <div class="sender-name" id="l2-sender">陌生人</div>
+            </div>
+            <div class="find-bubble" id="l2-text-area"></div>
+            <button class="btn-speak" id="btn-speak-l2" onclick="toggleSpeechL2()">🔊 唸給我聽</button>
+            <div class="btn-group">
+                <button class="btn btn-hint" onclick="useHint()"><span>💡</span>給我提示</button>
+                <button class="btn btn-check" onclick="checkAnswerL2()"><span>🔍</span> 檢查答案</button>
+            </div>
+        </div>
+
+        <div id="game-screen-phone" class="game-area hide">
+            <div class="level-tag" style="background: rgba(255,255,255,0.2); color:white;">第三關：電話來了！</div>
+            
+            <div class="caller-profile">
+                <div class="caller-pic" id="caller-pic">👤</div>
+                <div class="caller-number" id="phone-number">09xx-xxx-xxx</div>
+                <div class="caller-status" id="phone-status">通話中 00:05</div>
+                <div class="sound-wave">🔊 詐騙語音播放中...</div>
+            </div>
+
+            <div class="chat-bubble" id="phone-transcript" style="font-size:1rem; min-height:100px; color:#333; margin:0 20px;">
+                (語音內容會顯示在這裡)
+            </div>
+
+            <div class="phone-actions" id="phone-actions-area">
+                <button class="btn-hangup" onclick="checkAnswerPhone(true)">📞</button>
+                <div style="color: white; margin-top:5px;">掛斷</div>
+                <button class="btn-obey" onclick="checkAnswerPhone(false)">聽從指示操作</button>
+            </div>
+        </div>
+
+        <div id="game-screen-4" class="game-area hide">
+            <div class="level-tag">第四關：狀況題演練</div>
+            <div class="chat-bubble" id="l4-text" style="font-size: 1.2rem;">題目載入中...</div>
+            <button class="btn-speak" id="btn-speak-l4" onclick="toggleSpeechL4()">🔊 唸給我聽</button>
+            <div class="instruction">👇 遇到這種狀況，請選擇：</div>
+            <div id="l4-options"></div>
+        </div>
+
+        <div id="end-screen" class="screen hide">
+            <div style="font-size: 3rem;">🏆</div>
+            <div style="font-size: 1.5rem; font-weight: bold; margin-top: 5px;">挑戰完成！</div>
+            <div class="result-score" id="final-score">0</div>
+            <div class="result-rank" id="final-rank">防詐小白</div>
+            
+            <div style="width: 100%; margin-top: 20px;">
+                <button class="btn btn-line" onclick="shareToLine()">
+                    <span style="font-size: 1.5rem; margin-right: 10px;">💬</span> 分享戰績到 LINE
+                </button>
+                <button class="btn btn-menu-blue" onclick="openReviewModal()">
+                    <span style="font-size: 1.2rem; margin-right: 10px;">📝</span> 查看答題回顧
+                </button>
+                <button class="btn btn-menu-orange" onclick="openLeaderboardModal()">
+                    <span style="font-size: 1.2rem; margin-right: 10px;">🌍</span> 防詐風雲榜 (上傳)
+                </button>
+            </div>
+
+            <button class="next-btn" onclick="location.reload()" style="margin-top: auto;">再玩一次</button>
+        </div>
+
+        <div id="feedback-modal" class="modal">
+            <div class="modal-content-small">
+                <div id="modal-icon" class="modal-icon">🤖</div>
+                <div id="modal-title" class="modal-title"></div>
+                <div id="modal-text" class="modal-text"></div>
+                <button class="next-btn" onclick="nextStep()">我知道了</button>
+            </div>
+        </div>
+
+        <div id="review-modal" class="modal">
+            <div class="modal-content-large">
+                <button class="modal-close-btn" onclick="closeModal(&#39;review-modal&#39;)">✕</button>
+                <div class="box-header">📝 答題詳細回顧</div>
+                <div class="chart-container">
+                    <div class="pie-chart" id="result-pie-chart">
+                        <span class="chart-score-text" id="chart-center-text"></span>
+                    </div>
+                    <div class="chart-legend">
+                        <div class="legend-item"><span class="dot dot-green"></span> 答對: <span id="correct-count">0</span></div>
+                        <div class="legend-item"><span class="dot dot-red"></span> 答錯: <span id="wrong-count">0</span></div>
+                        <div class="legend-item" style="font-weight:bold; margin-top:5px; color:#2c3e50;" id="chart-comment"></div>
+                    </div>
+                </div>
+                <div class="scroll-box"><ul class="review-list" id="review-list"></ul></div>
+            </div>
+        </div>
+
+        <div id="leaderboard-modal" class="modal">
+            <div class="modal-content-large">
+                <button class="modal-close-btn" onclick="closeModal(&#39;leaderboard-modal&#39;)">✕</button>
+                <div class="box-header">🌍 防詐風雲榜</div>
+                <div class="upload-section">
+                    <p style="margin: 0; color: #555; font-weight:bold;">✨ 登記您的大名：</p>
+                    <div class="upload-area">
+                        <input type="text" id="player-name" class="name-input" placeholder="例如：新北阿嬤" maxlength="10">
+                        <button class="upload-btn" id="btn-upload" onclick="uploadScore()">上傳</button>
+                    </div>
+                    <div id="upload-msg" style="color: green; margin-top: 10px; display: none; font-weight:bold;">✅ 上傳成功！</div>
+                </div>
+                <div class="scroll-box">
+                    <div id="loading-text" style="text-align:center; padding: 20px; color:#666;">正在讀取排名... ⏳</div>
+                    <table class="rank-table" id="leaderboard-table"></table>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        const API_URL = "https://script.google.com/macros/s/AKfycbxdeqB6atRRziy0w8KP1xuULDeOpKQPPsEq79B0agUjDuFL2hlVDgzY0kIhS9WirfDX/exec";
+
+        const questionsL1 = [
+            { sender: "數位發展部", icon: "🏛️", text: "政府普發現金增發 10,000 元，逾期無效：http://6000-gov.vip", isScam: true, explanation: "政府網址結尾一定是 <b>.gov.tw</b>，且不會傳簡訊叫你點連結領錢。" },
+            { sender: "監理服務網", icon: "🚗", text: "您有一筆超速罰單 1,800 元未繳納，今日移送強制執行：http://mvdis-gov.cc", isScam: true, explanation: "政府網址不會是 .cc。請直接去超商列印單據最安全。" },
+            { sender: "台電通知", icon: "⚡", text: "貴用戶本期電費未繳，將於今晚 12 點斷電，請點連結線上繳費。", isScam: true, explanation: "台電不會用簡訊恐嚇斷電。請查看紙本帳單或打電話確認。" },
+            { sender: "乖孫 大明", icon: "👦", text: "早安阿公阿嬤！這週末我們會回去看你喔，想吃什麼我買過去？", isScam: false, explanation: "這是真的關心！沒有叫你匯款或點網址。" },
+            { sender: "中華郵政", icon: "📦", text: "您的包裹地址不詳，請點連結支付 12 元手續費，否則退回。", isScam: true, explanation: "這是釣魚簡訊！郵局不會叫你點連結刷卡。" }
+        ];
+
+        const questionsL2 = [
+            { sender: "張忠謀", icon: "👴", sentence: [{ text: "我是張忠謀，", risk: false }, { text: "免費贈送", risk: true }, { text: "傳記。請點連結", risk: false }, { text: "加入LINE群組", risk: true }, { text: "領取。", risk: false }], explanation: "名人不會在網路上送書，更不會叫你加 LINE 群組，這是投資詐騙！" },
+            { sender: "AI 飆股群", icon: "📈", sentence: [{ text: "AI 選股", risk: false }, { text: "穩賺不賠", risk: true }, { text: "，現在加入會員，老師帶你", risk: false }, { text: "佈局", risk: true }, { text: "漲停股。", risk: false }], explanation: "聽到「穩賺不賠」絕對是詐騙！" },
+            { sender: "兒子", icon: "👨", sentence: [{ text: "爸，我", risk: false }, { text: "換新號碼", risk: true }, { text: "，這是我的新LINE。我", risk: false }, { text: "急需用錢", risk: true }, { text: "，先", risk: false }, { text: "匯款", risk: true }, { text: "3萬給我。", risk: false }], explanation: "「換電話、急需用錢」是猜猜我是誰詐騙，請打舊電話確認！" },
+            { sender: "網購客服", icon: "🎧", sentence: [{ text: "系統錯誤", risk: false }, { text: "重複扣款", risk: true }, { text: "。請去操作", risk: false }, { text: "提款機(ATM)", risk: true }, { text: "，教您", risk: false }, { text: "解除設定", risk: true }], explanation: "ATM只能匯錢出去！聽到「解除設定」就是騙！" }
+        ];
+
+        const questionsLPhone = [
+            { number: "+886 987 654 321", text: "喂？我是台北市刑大李組長。你的健保卡被盜用，涉及洗錢案。現在要凍結你的帳戶，請你配合調查，不要掛斷...", explanation: "這是「假檢警」詐騙！警察不會用電話辦案，更不會叫你不要掛斷。請立刻掛斷並撥打 165。" },
+            { number: "+2 2345 6789", text: "您好，這裡是博客來客服。您剛才的訂單誤設為分期付款，會重複扣款 12 次。請您現在去 ATM 操作解除設定...", explanation: "這是「解除分期付款」詐騙！ATM 不能解除設定，也不能辨識身分，聽到操作 ATM 就掛斷！" }
+        ];
+
+        const questionsL4 = [
+            { scenario: "視訊看到兒子表情僵硬，說出車禍要匯錢。您應該？", options: [{ text: "看到是兒子就馬上匯款", isCorrect: false }, { text: "掛斷，打兒子原本的電話確認", isCorrect: true }, { text: "問他為什麼表情怪怪的", isCorrect: false }], explanation: "這可能是<b>「AI 深偽」</b>詐騙。請務必掛斷重打求證！" },
+            { scenario: "LINE 上帥哥主動加好友，每天噓寒問暖說想交往。您應該？", options: [{ text: "覺得是緣分，跟他聊天", isCorrect: false }, { text: "直接封鎖，這是愛情詐騙", isCorrect: true }, { text: "匯錢給他見面", isCorrect: false }], explanation: "這是「殺豬盤」愛情詐騙，網路上主動搭訕通常是為了騙錢。" },
+            { scenario: "收到ETC通行費未繳簡訊，網址怪怪的。您應該？", options: [{ text: "點進去看看", isCorrect: false }, { text: "不理會，直接用官方 App 查詢", isCorrect: true }, { text: "轉傳給朋友", isCorrect: false }], explanation: "請自行透過官方管道查詢，絕對不要點簡訊連結。" }
+        ];
+
+        let currentLevel = 1;
+        let currentIndex = 0;
+        let userScore = 0;
+        let audioCtx = null;
+        let isSpeaking = false; 
+        let answerHistory = []; 
+        let vibrationInterval = null; // 震動計時器
+
+        const totalQ = questionsL1.length + questionsL2.length + questionsLPhone.length + questionsL4.length;
+        const pointsPerQ = 100 / totalQ;
+
+        const modalFeedback = document.getElementById('feedback-modal');
+        const modalReview = document.getElementById('review-modal');
+        const modalLeaderboard = document.getElementById('leaderboard-modal');
+        const progressBar = document.getElementById('progress');
+
+        // ============================
+        // 工具函式
+        // ============================
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+        }
+
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            } else if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+            window.speechSynthesis.cancel();
+        }
+
+        function playSound(type) {
+            if (!audioCtx) return;
+            const oscillator = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+            oscillator.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+            const t = audioCtx.currentTime;
+
+            if (type === 'correct') {
+                oscillator.type = 'sine';
+                oscillator.frequency.setValueAtTime(1000, t); 
+                oscillator.frequency.linearRampToValueAtTime(1800, t + 0.15); 
+                gainNode.gain.setValueAtTime(0, t);
+                gainNode.gain.linearRampToValueAtTime(0.6, t + 0.05); 
+                gainNode.gain.exponentialRampToValueAtTime(0.01, t + 0.25);
+                oscillator.start(t);
+                oscillator.stop(t + 0.25);
+            } else {
+                oscillator.type = 'sawtooth';
+                oscillator.frequency.setValueAtTime(150, t);
+                oscillator.frequency.linearRampToValueAtTime(100, t + 0.3);
+                gainNode.gain.setValueAtTime(0.5, t);
+                gainNode.gain.linearRampToValueAtTime(0.01, t + 0.3);
+                oscillator.start(t);
+                oscillator.stop(t + 0.3);
+            }
+        }
+
+        // --- 新增：震動與視覺搖晃控制 ---
+        function startVibration() {
+            // 1. 視覺搖晃 (所有裝置)
+            const callerPic = document.getElementById('caller-pic');
+            if(callerPic) callerPic.classList.add('phone-ringing-effect');
+
+            // 2. 手機震動 (Android)
+            if ("vibrate" in navigator) {
+                // 震動模式：震動500ms, 停300ms, 震動500ms, 停1000ms (重複)
+                navigator.vibrate([500, 300, 500]);
+                vibrationInterval = setInterval(() => {
+                    navigator.vibrate([500, 300, 500]);
+                }, 2500);
+            }
+        }
+
+        function stopVibration() {
+            // 1. 停止視覺
+            const callerPic = document.getElementById('caller-pic');
+            if(callerPic) callerPic.classList.remove('phone-ringing-effect');
+
+            // 2. 停止震動
+            if ("vibrate" in navigator) {
+                navigator.vibrate(0); // 立即停止
+                if (vibrationInterval) clearInterval(vibrationInterval);
+            }
+        }
+
+        function speakText(text, btnId, callback) {
+            const synth = window.speechSynthesis;
+            const btn = document.getElementById(btnId);
+            if (synth.speaking || isSpeaking) {
+                synth.cancel();
+                isSpeaking = false;
+                if(btn) btn.classList.remove('speaking');
+                return;
+            }
+            const cleanText = text.replace(/<[^>]*>/g, "");
+            const utterance = new SpeechSynthesisUtterance(cleanText);
+            utterance.lang = 'zh-TW';
+            utterance.rate = 0.9;
+            isSpeaking = true;
+            if(btn) btn.classList.add('speaking');
+            
+            utterance.onend = function() {
+                isSpeaking = false;
+                if(btn) btn.classList.remove('speaking');
+                if(callback) callback(); 
+            };
+            utterance.onerror = function() {
+                isSpeaking = false;
+                if(btn) btn.classList.remove('speaking');
+            };
+            synth.speak(utterance);
+        }
+
+        function stopSpeech() {
+            window.speechSynthesis.cancel();
+            isSpeaking = false;
+            document.querySelectorAll('.btn-speak').forEach(b => b.classList.remove('speaking'));
+        }
+
+        // ============================
+        // 遊戲流程
+        // ============================
+        function updateProgress() {
+            let completed = 0;
+            if (currentLevel === 1) completed = currentIndex;
+            else if (currentLevel === 2) completed = questionsL1.length + currentIndex;
+            else if (currentLevel === 3) completed = questionsL1.length + questionsL2.length + currentIndex;
+            else if (currentLevel === 4) completed = questionsL1.length + questionsL2.length + questionsLPhone.length + currentIndex;
+            progressBar.style.width = ((completed / totalQ) * 100) + "%";
+        }
+
+        function startGame() {
+            initAudio();
+            shuffleArray(questionsL1);
+            shuffleArray(questionsL2);
+            shuffleArray(questionsLPhone);
+            shuffleArray(questionsL4);
+            answerHistory = []; 
+            document.getElementById('start-screen').classList.add('hide');
+            document.getElementById('game-screen-1').classList.remove('hide');
+            updateProgress();
+            showQuestionL1();
+        }
+
+        function showTransition(nextLevel) {
+            stopSpeech();
+            stopVibration(); // 確保換關卡時停止震動
+            const transScreen = document.getElementById('transition-screen');
+            const icon = document.getElementById('trans-icon');
+            const title = document.getElementById('trans-title');
+            const text = document.getElementById('trans-text');
+            
+            document.getElementById('game-screen-1').classList.add('hide');
+            document.getElementById('game-screen-2').classList.add('hide');
+            document.getElementById('game-screen-phone').classList.add('hide');
+            document.getElementById('game-screen-4').classList.add('hide');
+
+            if (nextLevel === 2) {
+                icon.innerText = "🕵️";
+                title.innerText = "第二關：大家來找碴";
+                text.innerHTML = "畫面會出現詐騙訊息，請用手指<b style='color:red'>點擊可疑的關鍵字</b>。";
+            } else if (nextLevel === 3) {
+                icon.innerText = "📞";
+                title.innerText = "第三關：電話來了！";
+                text.innerHTML = "接到可疑電話，語音正在播放...<br>請在聽完後做出<b style='color:red'>正確的反應</b>。";
+            } else if (nextLevel === 4) {
+                icon.innerText = "🤔";
+                title.innerText = "第四關：狀況題演練";
+                text.innerHTML = "我們會模擬真實狀況，請您選擇<b style='color:blue'>最安全的行動</b>。";
+            }
+            transScreen.classList.remove('hide');
+        }
+
+        function goToNextGameScreen() {
+            document.getElementById('transition-screen').classList.add('hide');
+            if (currentLevel === 2) {
+                document.getElementById('game-screen-2').classList.remove('hide');
+                showQuestionL2();
+            } else if (currentLevel === 3) {
+                document.getElementById('game-screen-phone').classList.remove('hide');
+                showQuestionPhone();
+            } else if (currentLevel === 4) {
+                document.getElementById('game-screen-4').classList.remove('hide');
+                showQuestionL4();
+            }
+        }
+
+        function showQuestionL1() {
+            stopSpeech();
+            const q = questionsL1[currentIndex];
+            document.getElementById('l1-sender').innerText = q.sender;
+            document.getElementById('l1-avatar').innerText = q.icon;
+            document.getElementById('l1-text').innerHTML = q.text;
+        }
+        function toggleSpeechL1() {
+            const q = questionsL1[currentIndex];
+            speakText(`${q.sender}傳來說：${q.text}`, 'btn-speak-l1');
+        }
+        function checkAnswerL1(isUserSayScam) {
+            stopSpeech();
+            const q = questionsL1[currentIndex];
+            const isCorrect = (isUserSayScam === q.isScam);
+            answerHistory.push({ level: 1, question: `${q.sender}: ${q.text.substring(0, 10)}...`, isCorrect: isCorrect, explanation: q.explanation });
+            if (isCorrect) userScore += pointsPerQ;
+            processResult(isCorrect, q.explanation);
+        }
+
+        function showQuestionL2() {
+            stopSpeech();
+            const q = questionsL2[currentIndex];
+            document.getElementById('l2-sender').innerText = q.sender;
+            document.getElementById('l2-avatar').innerText = q.icon;
+            const textArea = document.getElementById('l2-text-area');
+            textArea.innerHTML = '';
+            q.sentence.forEach(item => {
+                const span = document.createElement('span');
+                span.innerText = item.text;
+                span.classList.add('word-span');
+                span.dataset.risk = item.risk;
+                span.onclick = function() { this.classList.toggle('word-selected'); };
+                textArea.appendChild(span);
+            });
+        }
+        function toggleSpeechL2() {
+            const q = questionsL2[currentIndex];
+            let fullText = q.sentence.map(s => s.text).join("");
+            speakText(`${q.sender}傳來說：${fullText}`, 'btn-speak-l2');
+        }
+        function useHint() {
+            const allSpans = document.querySelectorAll('.word-span');
+            let found = false;
+            allSpans.forEach(span => {
+                if (!found && span.dataset.risk === 'true' && !span.classList.contains('word-selected')) {
+                    span.classList.add('hint-active');
+                    setTimeout(() => { span.classList.remove('hint-active'); }, 3000);
+                    found = true;
+                }
+            });
+            if(!found) alert("您已經找出所有關鍵字囉！");
+        }
+        function checkAnswerL2() {
+            stopSpeech();
+            const q = questionsL2[currentIndex];
+            const allSpans = document.querySelectorAll('.word-span');
+            let foundRiskCount = 0; 
+            allSpans.forEach(span => { if (span.classList.contains('word-selected') && span.dataset.risk === 'true') foundRiskCount++; });
+            const isCorrect = foundRiskCount >= 1;
+            answerHistory.push({ level: 2, question: `${q.sender} (找出關鍵字)`, isCorrect: isCorrect, explanation: q.explanation });
+            if (isCorrect) { userScore += pointsPerQ; processResult(true, "太棒了！您抓到了關鍵字！<br>" + q.explanation); } 
+            else { processResult(false, "您沒找到重點喔。<br>請再看仔細一點。"); }
+        }
+
+        // --- Level 3 (Phone) Logic ---
+        function showQuestionPhone() {
+            stopSpeech();
+            const q = questionsLPhone[currentIndex];
+            document.getElementById('phone-number').innerText = q.number;
+            document.getElementById('phone-transcript').innerText = `"${q.text}"`;
+            
+            // 初始狀態：隱藏按鈕
+            const actionDiv = document.getElementById('phone-actions-area');
+            actionDiv.style.opacity = '0';
+            actionDiv.style.pointerEvents = 'none';
+
+            // 1. 開始震動與搖晃 (模擬來電的緊張感)
+            startVibration();
+
+            // 2. 播放詐騙語音
+            setTimeout(() => {
+                speakText(q.text, null, () => {
+                    // 3. 語音結束後：停止震動、顯示按鈕
+                    stopVibration();
+                    actionDiv.style.opacity = '1';
+                    actionDiv.style.pointerEvents = 'auto';
+                });
+            }, 800);
+        }
+        
+        function checkAnswerPhone(isHangUp) {
+            stopSpeech();
+            stopVibration(); // 雙重保險
+            const q = questionsLPhone[currentIndex];
+            const isCorrect = isHangUp; 
+            
+            answerHistory.push({ 
+                level: 3, 
+                question: `電話: ${q.text.substring(0, 10)}...`, 
+                isCorrect: isCorrect, 
+                explanation: q.explanation 
+            });
+
+            if (isCorrect) {
+                userScore += pointsPerQ;
+                processResult(true, "做得好！直接掛斷是最安全的！<br>" + q.explanation);
+            } else {
+                processResult(false, "危險！千萬不要聽從電話指示操作！<br>" + q.explanation);
+            }
+        }
+
+        function showQuestionL4() {
+            stopSpeech();
+            const q = questionsL4[currentIndex];
+            document.getElementById('l4-text').innerText = q.scenario;
+            const optionsDiv = document.getElementById('l4-options');
+            optionsDiv.innerHTML = '';
+            let shuffledOptions = [...q.options];
+            shuffleArray(shuffledOptions);
+            shuffledOptions.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = 'action-btn';
+                btn.innerHTML = `<span class="action-icon">👉</span> ${opt.text}`;
+                btn.onclick = function() { checkAnswerL4(opt.isCorrect, q.explanation); };
+                optionsDiv.appendChild(btn);
+            });
+        }
+        function toggleSpeechL4() {
+            const q = questionsL4[currentIndex];
+            let textToRead = `狀況題說明：${q.scenario}。`;
+            const optionsDiv = document.getElementById('l4-options');
+            const buttons = optionsDiv.querySelectorAll('button');
+            buttons.forEach((btn, index) => {
+                const optText = btn.innerText.replace('👉', '').trim();
+                textToRead += `。選項 ${index + 1}：${optText}`;
+            });
+            speakText(textToRead, 'btn-speak-l4');
+        }
+        function checkAnswerL4(isCorrect, explanation) {
+            stopSpeech();
+            const q = questionsL4[currentIndex];
+            answerHistory.push({ level: 4, question: q.scenario.substring(0, 10) + "...", isCorrect: isCorrect, explanation: explanation });
+            if (isCorrect) userScore += pointsPerQ;
+            processResult(isCorrect, explanation);
+        }
+
+        function processResult(isCorrect, text) {
+            playSound(isCorrect ? 'correct' : 'wrong');
+            const modalTitle = document.getElementById('modal-title');
+            const modalText = document.getElementById('modal-text');
+            const modalIcon = document.getElementById('modal-icon');
+            
+            modalIcon.innerText = isCorrect ? "🎉" : "💪";
+            modalTitle.innerText = isCorrect ? "答對了！" : "再接再厲！";
+            modalTitle.style.color = isCorrect ? "green" : "red";
+            modalText.innerHTML = text;
+            modalFeedback.style.display = "flex";
+        }
+
+        function nextStep() {
+            modalFeedback.style.display = "none";
+            currentIndex++;
+            updateProgress();
+
+            if (currentLevel === 1) {
+                if (currentIndex < questionsL1.length) showQuestionL1();
+                else { currentLevel = 2; currentIndex = 0; showTransition(2); }
+            } else if (currentLevel === 2) {
+                if (currentIndex < questionsL2.length) showQuestionL2();
+                else { currentLevel = 3; currentIndex = 0; showTransition(3); }
+            } else if (currentLevel === 3) {
+                if (currentIndex < questionsLPhone.length) showQuestionPhone();
+                else { currentLevel = 4; currentIndex = 0; showTransition(4); }
+            } else if (currentLevel === 4) {
+                if (currentIndex < questionsL4.length) showQuestionL4();
+                else endGame();
+            }
+        }
+
+        function endGame() {
+            stopSpeech();
+            document.getElementById('game-screen-4').classList.add('hide');
+            document.getElementById('end-screen').classList.remove('hide');
+            
+            const finalScore = Math.round(userScore);
+            document.getElementById('final-score').innerText = finalScore;
+            
+            const rankEl = document.getElementById('final-rank');
+            if (finalScore >= 90) { rankEl.innerText = "防詐大將軍"; rankEl.style.color = "#d35400"; }
+            else if (finalScore >= 60) { rankEl.innerText = "防詐小尖兵"; rankEl.style.color = "#2980b9"; }
+            else { rankEl.innerText = "防詐實習生"; rankEl.style.color = "#7f8c8d"; }
+        }
+
+        function openReviewModal() { renderReview(); modalReview.style.display = "flex"; }
+        function openLeaderboardModal() { document.getElementById('upload-msg').style.display = "none"; document.getElementById('btn-upload').disabled = false; document.getElementById('btn-upload').innerText = "上傳"; fetchLeaderboard(); modalLeaderboard.style.display = "flex"; }
+        function closeModal(modalId) { document.getElementById(modalId).style.display = "none"; }
+
+        function renderReview() {
+            const list = document.getElementById('review-list');
+            list.innerHTML = "";
+            let correctCount = 0; let wrongCount = 0;
+            answerHistory.forEach(item => {
+                if(item.isCorrect) correctCount++; else wrongCount++;
+                const li = document.createElement('li');
+                li.className = `review-item ${item.isCorrect ? 'correct' : 'wrong'}`;
+                const cleanQuestion = item.question.replace(/<[^>]*>/g, "");
+                let explanationHtml = "";
+                if (!item.isCorrect) { explanationHtml = `<div class="review-explanation">💡 解析：${item.explanation}</div>`; }
+                li.innerHTML = `<div class="review-header"><div class="review-q"><span class="level-badge">第${item.level}關</span> ${cleanQuestion}</div><div class="review-mark">${item.isCorrect ? '✅' : '❌'}</div></div>${explanationHtml}`;
+                list.appendChild(li);
+            });
+            updateChart(correctCount, wrongCount);
+        }
+
+        function updateChart(correct, wrong) {
+            const total = correct + wrong;
+            const correctPercent = total === 0 ? 0 : Math.round((correct / total) * 100);
+            const pieChart = document.getElementById('result-pie-chart');
+            pieChart.style.background = `conic-gradient(var(--primary-color) 0% ${correctPercent}%, var(--danger) ${correctPercent}% 100%)`;
+            document.getElementById('chart-center-text').innerText = `${Math.round(userScore)}分`;
+            document.getElementById('correct-count').innerText = correct;
+            document.getElementById('wrong-count').innerText = wrong;
+            let comment = "";
+            if (correctPercent === 100) comment = "太強了！防詐大師！🏆";
+            else if (correctPercent >= 80) comment = "觀念很好，繼續保持！👍";
+            else if (correctPercent >= 60) comment = "不錯喔，注意細節！🧐";
+            else comment = "別氣餒，多練習幾次！💪";
+            document.getElementById('chart-comment').innerText = comment;
+        }
+
+        function shareToLine() {
+            const score = Math.round(userScore);
+            const rank = document.getElementById('final-rank').innerText;
+            const gameUrl = window.location.href;
+            const message = `🛡️【長輩的數位平安符】\n我在防詐特攻隊測驗中考了 ${score} 分！\n榮獲稱號：${rank} 🏆\n\n快來跟我比比看，誰才是防詐高手！\n👇👇👇\n${gameUrl}`;
+            window.open(`https://line.me/R/msg/text/?${encodeURIComponent(message)}`, '_blank');
+        }
+
+        function uploadScore() {
+            const nameInput = document.getElementById('player-name');
+            const name = nameInput.value.trim();
+            const score = Math.round(userScore);
+            if (!name) { alert("請輸入暱稱！"); return; }
+            if (API_URL.includes("貼在這裡")) { alert("請先設定 Google Script 網址！"); return; }
+            document.getElementById('btn-upload').disabled = true;
+            document.getElementById('btn-upload').innerText = "上傳中...";
+            fetch(API_URL, { method: "POST", body: JSON.stringify({ name: name, score: score }), mode: "no-cors" })
+            .then(() => { document.getElementById('upload-msg').style.display = "block"; setTimeout(fetchLeaderboard, 1000); })
+            .catch(err => { console.error(err); alert("上傳失敗，請檢查網路"); document.getElementById('btn-upload').disabled = false; document.getElementById('btn-upload').innerText = "上傳"; });
+        }
+
+        function fetchLeaderboard() {
+            if (API_URL.includes("貼在這裡")) { document.getElementById('loading-text').innerText = "⚠️ 請設定後端網址"; return; }
+            fetch(API_URL).then(res => res.json()).then(data => {
+                const table = document.getElementById('leaderboard-table');
+                document.getElementById('loading-text').style.display = "none";
+                let html = '';
+                if (data.length === 0) { html = '<tr><td colspan="3" style="text-align:center;">目前還沒有人上傳分數，快當第一名！</td></tr>'; } 
+                else {
+                    data.forEach((row, index) => {
+                        let rankClass = index === 0 ? "rank-row-0" : "";
+                        let medal = index === 0 ? "🥇" : (index + 1);
+                        html += `<tr class="${rankClass}"><td class="rank-num">${medal}</td><td class="rank-name">${row.name} <small style="color:#999">(${row.date})</small></td><td class="rank-score">${row.score}</td></tr>`;
+                    });
+                }
+                table.innerHTML = html;
+            }).catch(err => { console.error(err); document.getElementById('loading-text').innerText = "無法讀取排行榜 (請檢查網址或網路)"; });
+        }
+    </script>
+
+
+</body></html>
